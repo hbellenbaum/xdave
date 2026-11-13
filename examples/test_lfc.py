@@ -365,7 +365,7 @@ def test_dornheim_2021():
     )
     kernel2 = LFC(state=state2)
 
-    ks = np.linspace(0.01, 100, 100) / BOHR_RADIUS
+    ks = np.linspace(0.01, 10, 100) / BOHR_RADIUS
     lfc_theta1 = np.zeros_like(ks)
     lfc_theta2 = np.zeros_like(ks)
 
@@ -383,7 +383,7 @@ def test_dornheim_2021():
         dat_theta1 = np.genfromtxt(fn + f"_Theta={theta1:.0f}.csv", delimiter=",")
         dat_theta2 = np.genfromtxt(fn + f"_Theta={theta2:.0f}.csv", delimiter=",")
 
-    kF1 = 1 / rs * (3 / 4 * np.pi) ** 3
+    kF1 = 1 / rs * (9 / 4 * np.pi) ** (1 / 3)
 
     plt.figure()
     plt.plot(
@@ -398,8 +398,8 @@ def test_dornheim_2021():
         label=rf"$\theta$={theta2}",
         marker="x",
     )
-    plt.plot(dat_theta1[:, 0] * kF1, dat_theta1[:, 1], label=f"Dornheim et al., theta={theta1}")
-    plt.plot(dat_theta2[:, 0] * kF1, dat_theta2[:, 1], label=f"Dornheim et al., theta={theta2}")
+    plt.plot(dat_theta1[:, 0], dat_theta1[:, 1], label=f"Dornheim et al., theta={theta1}")
+    plt.plot(dat_theta2[:, 0], dat_theta2[:, 1], label=f"Dornheim et al., theta={theta2}")
     plt.title(rf"$r_s$={rs}")
     plt.ylabel(r"$G_{ee}(k)$")
     plt.xlabel(r"$k$ [$a_B^{-1}$]")
