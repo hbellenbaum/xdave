@@ -2,6 +2,10 @@ from .ii_ff import PaulingShermanIonicFormFactor, ScreeningConstants
 from .plasma_state import PlasmaState
 from .unit_conversions import *
 from .constants import *
+
+from .orbitals import kappa_pollock, Z_pollock
+from .transit_matrix import *
+
 from scipy.special import gamma
 import numpy as np
 import warnings
@@ -384,6 +388,39 @@ class BoundFreeDSF:
         Sce = np.where(w < 0, np.exp(-E / (BOLTZMANN_CONSTANT * self.state.electron_temperature)) * Sce, Sce)
 
         return Sce
+
+    def modified_ground_state_hydrogenic(self, k, w, nlm_i, z1=-1.0, z2=1.0, m1=1.0, m2=1836, l_cut=10):
+        n_i, l_i, m_i = nlm_i
+        k_atomic = k / m_TO_ang
+        w_atomic = w * J_TO_Ha
+
+        kappa = kappa_pollock(m1, m2)
+        Z = Z_pollock(z1, z2, kappa)
+
+        signal = np.zeros_like(w_atomic, dtype=complex)
+
+        for l_f in range(0, l_cut):
+            En = -kappa * Z**2 / (4 * n_i**2)
+
+            # Only compute for energies above ionization threshold
+            valid = (w_atomic + En) > 0
+            if not np.any(valid):
+                # All energies below threshold, skip this l_f
+                continue
+
+            # Compute k only for valid energies
+            omega_valid = w_atomic[valid]
+            k_valid = np.sqrt(2 * (omega_valid + En))
+
+            # Compute scattering matrix only for valid k values
+            M_valid = scattering_matrix_bf(n_i, l_i, m_i, k_valid, l_f, m_i, k_atomic, Z)
+
+            # Place results back into full array
+            contrib = np.zeros_like(signal, dtype=complex)
+            contrib[valid] = np.abs(M_valid) ** 2 / k_valid
+            signal = signal + contrib
+
+        return signal * Ha_TO_J
 
     def truncated_IA(self, ZA, Zb, k, w, Eb):
         """
