@@ -843,7 +843,7 @@ class MCPStaticStructureFactor:
         i = 0
 
         Ns0_rs = np.zeros_like(Us_rs)  # [ ]
-        cs0_rs = Us_rs  # [ ]
+        cs0_rs = -Us_rs  # [ ]
 
         prefactor_forward = 2 * np.pi * dr / ks[1:]
         prefactor_inverse = (dk / (2 * np.pi) ** 2) / rs[1:]

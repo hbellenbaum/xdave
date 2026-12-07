@@ -18,7 +18,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 
-
 THIS_DIR = os.path.dirname(__file__)
 
 
@@ -372,7 +371,7 @@ def test_wuensch_Fig617():
     )
     Sab_C = sf_C.get_ii_static_structure_factor(k=ks, sf_model="HNC", pseudo_potential="DEBYE_HUCKEL")
 
-    mix_fraction = 0.99
+    mix_fraction = 0.8
 
     # ks = np.linspace(0.05, 10, 1000) / BOHR_RADIUS
     sf_CH = MCPStaticStructureFactor(
@@ -384,7 +383,7 @@ def test_wuensch_Fig617():
     )
     Sab_CH = sf_CH.get_ab_static_structure_factor(k=ks, sf_model="HNC", pseudo_potential="DEBYE_HUCKEL")
 
-    mix_fraction = 0.99
+    mix_fraction = 0.8
 
     # ks = np.linspace(0.05, 10, 1000) / BOHR_RADIUS
     sf_CH2 = MCPStaticStructureFactor(
