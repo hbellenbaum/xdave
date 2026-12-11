@@ -365,7 +365,7 @@ def test_dornheim_2021():
     )
     kernel2 = LFC(state=state2)
 
-    ks = np.linspace(0.01, 100, 100) / BOHR_RADIUS
+    ks = np.linspace(0.01, 10, 100) / BOHR_RADIUS
     lfc_theta1 = np.zeros_like(ks)
     lfc_theta2 = np.zeros_like(ks)
 
@@ -383,7 +383,7 @@ def test_dornheim_2021():
         dat_theta1 = np.genfromtxt(fn + f"_Theta={theta1:.0f}.csv", delimiter=",")
         dat_theta2 = np.genfromtxt(fn + f"_Theta={theta2:.0f}.csv", delimiter=",")
 
-    kF1 = 1 / rs * (3 / 4 * np.pi) ** 3
+    kF1 = 1 / rs * (9 / 4 * np.pi) ** (1 / 3)
 
     plt.figure()
     plt.plot(
@@ -398,8 +398,8 @@ def test_dornheim_2021():
         label=rf"$\theta$={theta2}",
         marker="x",
     )
-    plt.plot(dat_theta1[:, 0] * kF1, dat_theta1[:, 1], label=f"Dornheim et al., theta={theta1}")
-    plt.plot(dat_theta2[:, 0] * kF1, dat_theta2[:, 1], label=f"Dornheim et al., theta={theta2}")
+    plt.plot(dat_theta1[:, 0], dat_theta1[:, 1], label=f"Dornheim et al., theta={theta1}")
+    plt.plot(dat_theta2[:, 0], dat_theta2[:, 1], label=f"Dornheim et al., theta={theta2}")
     plt.title(rf"$r_s$={rs}")
     plt.ylabel(r"$G_{ee}(k)$")
     plt.xlabel(r"$k$ [$a_B^{-1}$]")
@@ -506,12 +506,84 @@ def test_gv():
     plt.show()
 
 
+def test_dornheim_esa():
+    # thetas = np.array([1, 2])
+    # rss = np.array([1, 3.23])
+
+    rs = 3.23
+    theta = 1
+
+    # ks = np.linspace(0, 10, 100) /
+    ks = np.linspace(0.1, 10, 20)  # / BOHR_RADIUS
+
+    # for theta, rs in zip(thetas, rss):
+    kF = np.power(9.0 * 0.25 * np.pi, 1.0 / 3.0) / rs
+
+    xs = []
+
+    for k in ks:
+        x = k / kF
+        y = [x, rs, theta]
+        xs.append(x)
+
+        # print(f"Running for k={k:.2f}, kF={kF}, ts={rs}, theta={theta}, x={x}")
+
+    rho1, T1 = get_rho_T_from_rs_theta(rs=rs, theta=theta)
+
+    state1 = PlasmaState(
+        electron_temperature=T1 * eV_TO_K,
+        mass_density=rho1 * g_per_cm3_TO_kg_per_m3,
+        ion_temperature=T1 * eV_TO_K,
+        charge_state=1.0,
+        atomic_mass=1,
+        atomic_number=1,
+        binding_energies=None,
+    )
+    kernel1 = LFC(state=state1)
+
+    lfcs = np.zeros_like(ks)
+
+    ks_SI = ks / BOHR_RADIUS
+    for i in range(0, len(ks)):
+        lfcs[i] = kernel1.calculate_lfc(k=ks_SI[i], w=0, model="DORNHEIM_ESA")
+
+    dornheim_code_res = [
+        np.float64(0.009609766907362061),
+        np.float64(0.3265111652865579),
+        np.float64(0.8794949170100271),
+        np.float64(1.1631659449772058),
+        np.float64(0.9449451924085759),
+        np.float64(0.9415628267160113),
+        np.float64(0.9415918649198568),
+        np.float64(0.941592335971456),
+        np.float64(0.9415923401608894),
+        np.float64(0.9415923401914645),
+        np.float64(0.9415923401916666),
+        np.float64(0.941592340191668),
+        np.float64(0.941592340191668),
+        np.float64(0.941592340191668),
+        np.float64(0.941592340191668),
+        np.float64(0.941592340191668),
+        np.float64(0.941592340191668),
+        np.float64(0.941592340191668),
+        np.float64(0.941592340191668),
+        np.float64(0.941592340191668),
+    ]
+
+    print(xs)
+    plt.figure()
+    plt.plot(xs, lfcs)
+    plt.plot(xs, dornheim_code_res)
+    plt.show()
+
+
 if __name__ == "__main__":
     # test()
     # test_ui_gv_mcss()
     # test_gv()
     # test_gregori_2007()
     # test_fortmann_2010()
-    test_dornheim_2021()
+    # test_dornheim_2021()
     # test_farid()
     # test_ui()
+    test_dornheim_esa()

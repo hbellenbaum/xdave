@@ -260,7 +260,7 @@ class LFC:
         """
         rs = self.rs
         theta = self.theta
-        kF = 1 / rs * (3 / 4 * np.pi) ** 3
+        kF = 1 / rs * (9 * PI / 4) ** (1 / 3)
         r = k * BOHR_RADIUS / kF  # self.state.fermi_wave_number(self.state.free_electron_number_density)
 
         coeff = [
